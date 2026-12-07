@@ -1,5 +1,6 @@
 /**
- * Finds a skill's SKILL.md and reads the two frontmatter keys the router uses,
+ * Finds a skill's SKILL.md (or an agent type's definition) and reads the two
+ * frontmatter keys the router uses,
  * without the `skill.prompt` event: a managed plugin may send that event past
  * user mods, while `tool.call` and `prompt.submit` still reach them.
  */
@@ -21,6 +22,18 @@ export const skillFiles = (raw: string, cwd: string | undefined, configDir: stri
   if (name === '' || /[\\/]|\.\./.test(name)) return []
   const roots = [cwd && join(cwd, '.claude'), configDir].filter((root): root is string => Boolean(root))
   return roots.map(root => join(root, 'skills', name, 'SKILL.md'))
+}
+
+/**
+ * Where the definition of agent type `type` may live, most specific first:
+ * `<name>.md` in the project's `.claude/agents`, then the user's. A plugin
+ * agent (`plugin:name`) is looked up under its own name too.
+ */
+export const agentFiles = (type: string, cwd: string | undefined, configDir: string | undefined): string[] => {
+  const name = type.split(':').pop()?.trim() ?? ''
+  if (name === '' || /[\\/]|\.\./.test(name)) return []
+  const roots = [cwd && join(cwd, '.claude'), configDir].filter((root): root is string => Boolean(root))
+  return roots.map(root => join(root, 'agents', `${name}.md`))
 }
 
 const unquote = (value: string): string => value.trim().replace(/^(['"])(.*)\1$/, '$2').trim()

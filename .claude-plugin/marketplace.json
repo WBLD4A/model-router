@@ -5,6 +5,7 @@
     {
       "name": "model-router",
       "source": "./",
+      "version": "0.5.0",
       "description": "Picks the model and effort for each prompt, keeps each skill's own effort, and shows the model that really answered."
     }
   ]

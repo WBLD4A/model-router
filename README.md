@@ -30,7 +30,25 @@ the effort each skill imposes, and shows the model that really answered.
   from the project's `.claude/skills` then the user's: it does not rely on the
   `skill.prompt` event, which a managed plugin may send past user mods. A skill
   found only inside a plugin keeps the prompt's route.
-- **Subagents** keep the model their spawn asked for.
+- **Subagents**: one whose Agent call names a `model` keeps it, effort
+  included. One spawned without `model` would inherit the session's model
+  (often Opus), so the router routes its brief instead:
+  - the `Explore` agent, or a short lookup, goes to `haiku`/low;
+  - the `Plan` agent, or design, architecture, security and the like in the
+    task's description or the brief's first 600 characters, goes to
+    `topModel`/high (never Fable);
+  - anything else, code edits included, goes to `sonnet`/medium. A brief is
+    never hard for its length alone.
+
+  The router tells explicit from inherited through the `agent.spawn` event,
+  whose `model` is the Agent tool's own parameter as given (undefined when the
+  call named none). It sets the model there, then the effort on each request of
+  that subagent; a skill the subagent loads keeps its own `effort:` (and
+  `model:`). Left alone: forks (they always inherit), resumed agents, a session
+  with `CLAUDE_CODE_SUBAGENT_MODEL` set, an agent type whose definition
+  (`.claude/agents/<name>.md`, project then user) has a `model:` (`inherit`
+  included), and a plugin's agent whose definition the router cannot read. A
+  definition's `effort:` without `model:` is kept. `observe` mode routes none.
 - **Fable** is never chosen automatically, even as `topModel`; a session you put
   on Fable yourself is left alone.
 - **Status**: after each model call the status line shows
