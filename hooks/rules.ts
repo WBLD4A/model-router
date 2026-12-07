@@ -119,6 +119,38 @@ export const route = ({ text, hasAttachments, previous, topModel }: Inputs): Rou
   return pick('sonnet', 'medium', 'par défaut')
 }
 
+export type SubagentInputs = {
+  /** The Agent tool's `prompt`: the subagent's brief. */
+  prompt: string
+  /** The Agent tool's short `description` of the task. */
+  description: string
+  /** The resolved agent type (`general-purpose`, `Explore`, `Plan`...). */
+  subagentType: string
+  topModel: string
+}
+
+/** How much of a brief the design words are looked for in. */
+const BRIEF_HEAD = 600
+
+/**
+ * Picks a model and effort for a subagent spawned without one.
+ *
+ * Briefs are long by nature and name many things in passing, so neither their
+ * length nor a code edit sends them to `topModel`: only design, architecture,
+ * security and the like, in the description or the brief's opening, do, as
+ * does the `Plan` agent. A search (the `Explore` agent first, or a short
+ * lookup) goes to Haiku, anything else to Sonnet.
+ */
+export const routeSubagent = ({ prompt, description, subagentType, topModel }: SubagentInputs): Route => {
+  const p = prompt.trim()
+  if (/^explore$/i.test(subagentType)) return pick('haiku', 'low', 'sous-agent : recherche')
+  if (/^plan$/i.test(subagentType) || HARD.test(`${description}\n${p.slice(0, BRIEF_HEAD)}`)) {
+    return pick(topModel, 'high', 'sous-agent : conception / analyse')
+  }
+  if (p.length <= 160 && LOOKUP.test(p)) return pick('haiku', 'low', 'sous-agent : recherche')
+  return pick('sonnet', 'medium', 'sous-agent : par défaut')
+}
+
 const pick = (model: string, effort: Effort, reason: string): Route => ({ model, effort, reason })
 
 const EFFORTS: readonly string[] = ['low', 'medium', 'high', 'xhigh', 'max']
