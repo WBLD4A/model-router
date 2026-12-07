@@ -98,6 +98,7 @@ export const register: Register = (on, options) => {
     const result = await next({ ...e, model: plan.model })
     if (result.agentId !== undefined) keep(routed, result.agentId, plan)
     else pending.delete(e.prompt)
+    if (result.deny === undefined) await count($, e.subagentType, plan)
     return result
   })
 
@@ -183,6 +184,29 @@ const subagentPlan = async (
     return effort ? { ...plan, effort } : plan
   }
   return e.provider.plugin === 'engine' ? plan : null
+}
+
+/** Where the count of subagents routed for lack of a model is kept. */
+const ROUTED_KEY = 'routedSubagents'
+
+type RoutedCount = { total: number; byModel: Record<string, number> }
+
+/**
+ * Counts, across sessions, each subagent routed because its spawn named no
+ * model, and logs one line: the misses left are measurable. Never fails the spawn.
+ */
+const count = async ($: EngineInterface, type: string, plan: Route): Promise<void> => {
+  try {
+    const stored = (await $.store.get(ROUTED_KEY)) as RoutedCount | undefined
+    const next: RoutedCount = {
+      total: (stored?.total ?? 0) + 1,
+      byModel: { ...stored?.byModel, [plan.model]: (stored?.byModel?.[plan.model] ?? 0) + 1 },
+    }
+    await $.store.set(ROUTED_KEY, next)
+    $.ui.log(`model-router: subagent ${type} spawned without model, routed to ${plan.model}/${plan.effort} (${plan.reason}); ${next.total} so far`)
+  } catch {
+    // Counting is best effort.
+  }
 }
 
 const configDirOf = async ($: EngineInterface): Promise<string | undefined> => {

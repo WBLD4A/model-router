@@ -141,3 +141,25 @@ test('observe mode routes no subagent', { options: { mode: 'observe' } }, async 
   await $.agent.spawn({ ...SPAWN })
   expect(seen.spawn).toBeUndefined()
 })
+
+test('a fork is never routed, even without model', async ($, on) => {
+  const seen = engine(on)
+  await $.agent.spawn({ ...SPAWN, subagentType: 'fork', fork: true })
+  await step($, 'a1', 'claude-opus-5-5')
+  expect(seen.spawn).toBeUndefined()
+  expect(seen.steps[0]).toEqual({ model: 'claude-opus-5-5', effort: 'xhigh' })
+})
+
+test('each subagent routed for lack of a model is counted and logged', async ($, on) => {
+  engine(on)
+  const store: Record<string, unknown> = {}
+  const logs: string[] = []
+  on('store.get', (_, e) => ({ value: store[e.key] }))
+  on('store.set', (_, e) => ((store[e.key] = e.value), { value: undefined }))
+  on('ui.log', (_, e) => (logs.push(e.text), { value: undefined }))
+  await $.agent.spawn({ ...SPAWN })
+  await $.agent.spawn({ ...SPAWN, subagentType: 'Explore' })
+  await $.agent.spawn({ ...SPAWN, model: 'opus' })
+  expect(store.routedSubagents).toEqual({ total: 2, byModel: { sonnet: 1, haiku: 1 } })
+  expect(logs.filter(line => line.includes('spawned without model')).length).toBe(2)
+})

@@ -49,6 +49,11 @@ the effort each skill imposes, and shows the model that really answered.
   (`.claude/agents/<name>.md`, project then user) has a `model:` (`inherit`
   included), and a plugin's agent whose definition the router cannot read. A
   definition's `effort:` without `model:` is kept. `observe` mode routes none.
+
+  Each subagent routed for lack of a model is logged (`model-router: subagent
+  … spawned without model, routed to …; N so far`) and counted across
+  sessions in the mod's store under `routedSubagents` (`{ total, byModel }`),
+  so the misses left stay measurable.
 - **Fable** is never chosen automatically, even as `topModel`; a session you put
   on Fable yourself is left alone.
 - **Status**: after each model call the status line shows
