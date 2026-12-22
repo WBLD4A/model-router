@@ -70,7 +70,7 @@ test('colors differ by family', () => {
 })
 
 test('pretty model names', () => {
-  expect(prettyModel('claude-sonnet-5-5')).toBe('Sonnet 5.5')
-  expect(prettyModel('claude-opus-5-5-20261001')).toBe('Opus 5.5')
+  expect(prettyModel('claude-sonnet-5-6')).toBe('Sonnet 5.6')
+  expect(prettyModel('claude-opus-5-6-20261001')).toBe('Opus 5.6')
   expect(prettyModel('haiku')).toBe('haiku')
 })

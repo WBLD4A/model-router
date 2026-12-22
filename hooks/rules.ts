@@ -158,7 +158,7 @@ const EFFORTS: readonly string[] = ['low', 'medium', 'high', 'xhigh', 'max']
 export const asEffort = (value: unknown): Effort | undefined =>
   typeof value === 'string' && EFFORTS.includes(value) ? (value as Effort) : undefined
 
-/** `claude-sonnet-5-5-20261001` → `Sonnet 5.5`; anything else as given. */
+/** `claude-sonnet-5-6-20261001` → `Sonnet 5.6`; anything else as given. */
 export const prettyModel = (id: string): string => {
   const m = /^claude-([a-z]+)-(\d+)(?:-(\d{1,2}))?(?:-\d{8})?/.exec(id)
   if (!m?.[1]) return id

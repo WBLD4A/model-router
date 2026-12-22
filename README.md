@@ -57,7 +57,7 @@ the effort each skill imposes, and shows the model that really answered.
 - **Fable** is never chosen automatically, even as `topModel`; a session you put
   on Fable yourself is left alone.
 - **Status**: after each model call the status line shows
-  `🔵 Sonnet 5.5 · Moyen`: a dot per family (🟢 Haiku, 🔵 Sonnet, 🟣 Opus,
+  `🔵 Sonnet 5.6 · Moyen`: a dot per family (🟢 Haiku, 🔵 Sonnet, 🟣 Opus,
   🟠 Fable), then the model the API reports and the effort. The footer draws
   plain text only, so a dot is the only color available there.
 
