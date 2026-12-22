@@ -40,7 +40,7 @@ const SPAWN = {
   description: 'Fix test',
   subagentType: 'general-purpose',
   provider: { plugin: 'engine', tier: 'core' },
-  parentModel: 'claude-opus-5-5',
+  parentModel: 'claude-opus-5-6',
   background: false,
   fork: false,
 } as const
@@ -145,9 +145,9 @@ test('observe mode routes no subagent', { options: { mode: 'observe' } }, async 
 test('a fork is never routed, even without model', async ($, on) => {
   const seen = engine(on)
   await $.agent.spawn({ ...SPAWN, subagentType: 'fork', fork: true })
-  await step($, 'a1', 'claude-opus-5-5')
+  await step($, 'a1', 'claude-opus-5-6')
   expect(seen.spawn).toBeUndefined()
-  expect(seen.steps[0]).toEqual({ model: 'claude-opus-5-5', effort: 'xhigh' })
+  expect(seen.steps[0]).toEqual({ model: 'claude-opus-5-6', effort: 'xhigh' })
 })
 
 test('each subagent routed for lack of a model is counted and logged', async ($, on) => {
